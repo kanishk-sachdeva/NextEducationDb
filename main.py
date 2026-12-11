@@ -1,26 +1,19 @@
+import json
 from flask import Flask, render_template, request,redirect,flash
 
 app = Flask(__name__,template_folder='templates')
 
-data = {
-  "type": "service_account",
-  "project_id": "sachdevadb1",
-  "private_key_id": "5bf4165101211adf6893471a9bcf1bb260aa3471",
-  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQC72dmDOGegUTBb\nK2SszKaOVQpnNAXK2pYwk7IMd3lErPG5Spj4Kzmd64sE6N+QIS2XB8Iefu6/ZNHF\nc8TcruUaXumdv7+LcLFjPvSLr7RCXAe7mukyINO0gcGHDfriSY6ssom9Xb0cBhsS\nT32VXs1VvZ9NcddNjGFS38Pud46dpREwVUsw2g85X2nnjT3AevB09S4FcdrrNCmO\nDKp2iCy3Qg14FQhv+lB4rDOg8NJuyJA3SswNZbVkdSYiAHDoGn8mnx3yhejd7y3t\nvfki8qk8SY6AWIulyzjfhYVQIYbXSNHHXkXH0y8iD4l2T6r7/oP9FuCuCNnDCOAR\nib3UnDFxAgMBAAECgf9uIN7Ozy1GulJfIKbPp4BTHAgSo60W/+SNFgmMGtQ9hCaH\n5UlI32PSnAR5xwyfXX7HdwTsW/4cDD9EQwVmsMzKaQUM4R1VN6bHSGFAg1cVOwmi\n3W6utLq+Av7c7pU8P2N7BjCPlCUKCN+rccQY4ztTc5exD3c/P3gkiIrq2FdZPitE\nfp21kEPBW2Wq8to0dInFMG3wPQKRvgApSWVxKHea/XzvyRzbpNfzxMKyVP7D+Gvp\nba15ngotr7IoW0qRjo2GgiSCGz6AjfzOw2qPCNLQO9fLPWoPAYNq8uQH/zpLZBE8\nJM4M2n6xWg9XtAmO+wYdjPsysgKP6rN5tGqUWwECgYEA49yD/zzSrlEWdNeMyblY\nMrrexHbutKTfJCy0fUwAStuP2IM/btZVQPHlCD2zsaJCVOHpxQoSZWZhgImf5Dpy\nnHqXnSXBq90g8Oc4jdR7Q1g3s6eil5SDY+XsoWOZ0wkSwex5pRXjcWZBJ5jdLeLP\njxfi0enOp1HXgYvfi8L85rECgYEA0wx3hL9FiidUx4jNY7Qq/0v3FZ3cpUCkgH+z\nDMszvwKS6wZHFpVef4N1pI2U7geSkEB0ofi66NxJl1zfJOY0HanK8qDYj4uYqv6z\nqQQRQXo3rrwkCydy67S46jZaDyID+pptKNJb+jUseftqu8NwxUF4Hx158uQrYGll\nlTn0JsECgYEAitZGJzLsPAJ0aGUeB5vDPcXXDmZZNABxZh1HLEEuvG3jy8zMzcAS\n2iuJnefaoZV4TTgJtGFarCYhqqwwnGNwih+4WawzwYBPHfoE34ZkRLhv2CuASlPX\navshn4SMqaWRpE9uH0Si/OmNMY9W1SqpxUqMjdKkdBbN9MVBRGtepUECgYEAjUfr\nOpJQmwt5VZne5L/XiM/xuCbVbkq31M2nrwjYuyWd9HdfX17ew73dIyskZ7PqCWcc\nrNE1Tm0pVop1Vt5ERRdFJOdIEdABg3a+DocKhiqq2+5WsqDV7bQtlZyM7VR4FWsL\naChqKjUucPo9mTRcabBKGYpB+LeF0iS8PAlvyAECgYB8ZSkECCGfcDIM1E1w+vNT\nnBAn0VNlR0/dERk5YwSd6jFCs9XTuRK7PYLCy5Mr+Vk0vaR6GkQjRN8wNtG3enrh\nklElOaNgtWwXK5OgR4ma8nzquPMd6F046NNijgOoJjG+95K9Bx5zXB8acr13/WSV\nx/PcXbvnyGVQJgRGImg7bQ==\n-----END PRIVATE KEY-----\n",
-  "client_email": "firebase-adminsdk-hs539@sachdevadb1.iam.gserviceaccount.com",
-  "client_id": "105003662047886903922",
-  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
-  "token_uri": "https://oauth2.googleapis.com/token",
-  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
-  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-hs539%40sachdevadb1.iam.gserviceaccount.com"
-}
+# Firebase service account credentials come from a JSON key file referenced by env var.
+with open(os.environ["GOOGLE_APPLICATION_CREDENTIALS"]) as _cred_file:
+    data = json.load(_cred_file)
+
 
 import string
 import random
 
 N = 7
 
-import firebase_admin,pymongo
+import os, firebase_admin,pymongo
 from firebase_admin import credentials,storage
 
 cred = credentials.Certificate(data)
@@ -30,7 +23,7 @@ firebase_admin.initialize_app(cred,{
 
 bucket = storage.bucket("sachdevadb1.appspot.com")
 
-myclient = pymongo.MongoClient("mongodb+srv://kanu00047:Theindian%2337@cluster0.dizvk.mongodb.net")
+myclient = pymongo.MongoClient(os.environ["MONGO_URI"])
 mydb = myclient["students"]["certificates"]
 
 @app.route('/')
